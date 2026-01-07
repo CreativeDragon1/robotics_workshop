@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STUDENT INBOX v1.0</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="crt">
+        <div class="scanline"></div>
+        <div class="container">
+            <div class="header">
+                <pre class="ascii-art-small">
+ ███████╗████████╗██╗   ██╗██████╗ ███████╗███╗   ██╗████████╗
+ ██╔════╝╚══██╔══╝██║   ██║██╔══██╗██╔════╝████╗  ██║╚══██╔══╝
+ ███████╗   ██║   ██║   ██║██║  ██║█████╗  ██╔██╗ ██║   ██║   
+ ╚════██║   ██║   ██║   ██║██║  ██║██╔══╝  ██║╚██╗██║   ██║   
+ ███████║   ██║   ╚██████╔╝██████╔╝███████╗██║ ╚████║   ██║   
+ ╚══════╝   ╚═╝    ╚═════╝ ╚═════╝ ╚══════╝╚═╝  ╚═══╝   ╚═╝   
+                </pre>
+                <div class="system-info">
+                    <p>USER: <span class="status-green">STUDENT_042</span></p>
+                    <p>TIME: <span id="current-time"></span></p>
+                    <button class="logout-btn" onclick="logout()">LOGOUT</button>
+                </div>
+            </div>
+
+            <div class="inbox-container">
+                <div class="terminal-box inbox-sidebar">
+                    <div class="terminal-header">MAILBOX</div>
+                    <div class="inbox-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">TOTAL:</span>
+                            <span class="stat-value">12</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">UNREAD:</span>
+                            <span class="stat-value status-yellow">3</span>
+                        </div>
+                    </div>
+                    <div class="inbox-folders">
+                        <div class="folder-item active" onclick="filterMessages('all')">
+                            <span class="menu-arrow">&gt;</span> ALL MESSAGES
+                        </div>
+                        <div class="folder-item" onclick="filterMessages('assignments')">
+                            <span class="menu-arrow">&gt;</span> ASSIGNMENTS
+                        </div>
+                        <div class="folder-item" onclick="filterMessages('announcements')">
+                            <span class="menu-arrow">&gt;</span> ANNOUNCEMENTS
+                        </div>
+                        <div class="folder-item" onclick="filterMessages('grades')">
+                            <span class="menu-arrow">&gt;</span> GRADES
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terminal-box inbox-main">
+                    <div class="terminal-header">INBOX - ALL MESSAGES</div>
+                    <div class="message-list">
+                        <div class="message-item unread" onclick="viewMessage(1)">
+                            <div class="message-header">
+                                <span class="message-from">[TEACHER] Prof. Johnson</span>
+                                <span class="message-time">15:42</span>
+                            </div>
+                            <div class="message-subject">
+                                <span class="status-indicator status-yellow">●</span>
+                                <span class="blink">&gt;</span> New Assignment: Final Robot Project
+                            </div>
+                            <div class="message-preview">
+                                Your final project has been posted. Due date: Jan 25, 2026...
+                            </div>
+                        </div>
+
+                        <div class="message-item unread" onclick="viewMessage(2)">
+                            <div class="message-header">
+                                <span class="message-from">[SYSTEM] Robotics Lab</span>
+                                <span class="message-time">12:18</span>
+                            </div>
+                            <div class="message-subject">
+                                <span class="status-indicator status-yellow">●</span>
+                                <span class="blink">&gt;</span> Lab Equipment Reservation Confirmed
+                            </div>
+                            <div class="message-preview">
+                                Your reservation for Lab Station #7 has been confirmed...
+                            </div>
+                        </div>
+
+                        <div class="message-item unread" onclick="viewMessage(3)">
+                            <div class="message-header">
+                                <span class="message-from">[TEACHER] Prof. Johnson</span>
+                                <span class="message-time">09:30</span>
+                            </div>
+                            <div class="message-subject">
+                                <span class="status-indicator status-yellow">●</span>
+                                <span class="blink">&gt;</span> Grade Posted: Arduino Programming Quiz
+                            </div>
+                            <div class="message-preview">
+                                Your grade for the Arduino quiz is now available. Score: 95/100...
+                            </div>
+                        </div>
+
+                        <div class="message-item" onclick="viewMessage(4)">
+                            <div class="message-header">
+                                <span class="message-from">[ANNOUNCEMENT] Admin</span>
+                                <span class="message-time">Jan 6</span>
+                            </div>
+                            <div class="message-subject">
+                                <span class="status-indicator status-green">●</span>
+                                <span>&gt;</span> Robotics Competition Registration Open
+                            </div>
+                            <div class="message-preview">
+                                Annual robotics competition registration is now open...
+                            </div>
+                        </div>
+
+                        <div class="message-item" onclick="viewMessage(5)">
+                            <div class="message-header">
+                                <span class="message-from">[TEACHER] Prof. Johnson</span>
+                                <span class="message-time">Jan 5</span>
+                            </div>
+                            <div class="message-subject">
+                                <span class="status-indicator status-green">●</span>
+                                <span>&gt;</span> Class Schedule Update
+                            </div>
+                            <div class="message-preview">
+                                Next week's lab session has been moved to Thursday...
+                            </div>
+                        </div>
+
+                        <div class="message-item" onclick="viewMessage(6)">
+                            <div class="message-header">
+                                <span class="message-from">[SYSTEM] Library</span>
+                                <span class="message-time">Jan 4</span>
+                            </div>
+                            <div class="message-subject">
+                                <span class="status-indicator status-green">●</span>
+                                <span>&gt;</span> Book Return Reminder
+                            </div>
+                            <div class="message-preview">
+                                "Introduction to Robotics" is due back on Jan 10...
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>STUDENT INBOX v1.0 | USER ACCESS</p>
+                <p class="status-green">CONNECTION STATUS: SECURE</p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

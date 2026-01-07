@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ROBOTICS DASHBOARD v1.0</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="crt">
+        <div class="scanline"></div>
+        <div class="container">
+            <div class="header">
+                <pre class="ascii-art">
+ ██████╗  ██████╗ ██████╗  ██████╗ ████████╗██╗ ██████╗███████╗
+ ██╔══██╗██╔═══██╗██╔══██╗██╔═══██╗╚══██╔══╝██║██╔════╝██╔════╝
+ ██████╔╝██║   ██║██████╔╝██║   ██║   ██║   ██║██║     ███████╗
+ ██╔══██╗██║   ██║██╔══██╗██║   ██║   ██║   ██║██║     ╚════██║
+ ██║  ██║╚██████╔╝██████╔╝╚██████╔╝   ██║   ██║╚██████╗███████║
+ ╚═╝  ╚═╝ ╚═════╝ ╚═════╝  ╚═════╝    ╚═╝   ╚═╝ ╚═════╝╚══════╝
+                </pre>
+                <div class="system-info">
+                    <p>SYSTEM STATUS: <span class="status-green">ONLINE</span></p>
+                    <p>DATE: <span id="current-date"></span></p>
+                    <p>TIME: <span id="current-time"></span></p>
+                </div>
+            </div>
+
+            <div class="terminal-box">
+                <div class="terminal-header">SELECT USER TYPE</div>
+                <div class="menu">
+                    <div class="menu-item" onclick="selectRole('teacher')">
+                        <span class="menu-arrow">&gt;</span>
+                        <span class="menu-text">TEACHER ACCESS</span>
+                        <span class="menu-status">[ADMIN]</span>
+                    </div>
+                    <div class="menu-item" onclick="selectRole('student')">
+                        <span class="menu-arrow">&gt;</span>
+                        <span class="menu-text">STUDENT ACCESS</span>
+                        <span class="menu-status">[USER]</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>ROBOTICS DASHBOARD SYSTEM v1.0 | COPYRIGHT © 2026</p>
+                <p class="blink">PRESS ANY OPTION TO CONTINUE...</p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

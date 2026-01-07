@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEACHER DASHBOARD v1.0</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="crt">
+        <div class="scanline"></div>
+        <div class="container">
+            <div class="header">
+                <pre class="ascii-art-small">
+ ████████╗███████╗ █████╗  ██████╗██╗  ██╗███████╗██████╗ 
+ ╚══██╔══╝██╔════╝██╔══██╗██╔════╝██║  ██║██╔════╝██╔══██╗
+    ██║   █████╗  ███████║██║     ███████║█████╗  ██████╔╝
+    ██║   ██╔══╝  ██╔══██║██║     ██╔══██║██╔══╝  ██╔══██╗
+    ██║   ███████╗██║  ██║╚██████╗██║  ██║███████╗██║  ██║
+    ╚═╝   ╚══════╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+                </pre>
+                <div class="system-info">
+                    <p>USER: <span class="status-green">ADMIN</span></p>
+                    <p>TIME: <span id="current-time"></span></p>
+                    <button class="logout-btn" onclick="logout()">LOGOUT</button>
+                </div>
+            </div>
+
+            <div class="dashboard-grid">
+                <div class="terminal-box">
+                    <div class="terminal-header">STUDENT MANAGEMENT</div>
+                    <div class="dashboard-content">
+                        <div class="stat-item">
+                            <span class="stat-label">TOTAL STUDENTS:</span>
+                            <span class="stat-value status-green">24</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">ACTIVE NOW:</span>
+                            <span class="stat-value status-yellow">8</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">ASSIGNMENTS DUE:</span>
+                            <span class="stat-value status-red">5</span>
+                        </div>
+                        <button class="action-btn" onclick="manageStudents()">VIEW ALL STUDENTS &gt;</button>
+                    </div>
+                </div>
+
+                <div class="terminal-box">
+                    <div class="terminal-header">ASSIGNMENT TRACKER</div>
+                    <div class="dashboard-content">
+                        <div class="assignment-list">
+                            <div class="assignment-item">
+                                <span class="blink">&gt;</span> Robot Arm Project
+                                <span class="status-yellow">[6/24 SUBMITTED]</span>
+                            </div>
+                            <div class="assignment-item">
+                                <span class="blink">&gt;</span> Sensor Integration Lab
+                                <span class="status-green">[24/24 SUBMITTED]</span>
+                            </div>
+                            <div class="assignment-item">
+                                <span class="blink">&gt;</span> Arduino Programming Quiz
+                                <span class="status-red">[12/24 SUBMITTED]</span>
+                            </div>
+                        </div>
+                        <button class="action-btn" onclick="createAssignment()">CREATE NEW ASSIGNMENT &gt;</button>
+                    </div>
+                </div>
+
+                <div class="terminal-box">
+                    <div class="terminal-header">RECENT ACTIVITY</div>
+                    <div class="dashboard-content">
+                        <div class="activity-log">
+                            <div class="log-entry">
+                                <span class="timestamp">[14:32]</span> Student_042 submitted "Robot Arm Project"
+                            </div>
+                            <div class="log-entry">
+                                <span class="timestamp">[13:15]</span> Student_018 logged in
+                            </div>
+                            <div class="log-entry">
+                                <span class="timestamp">[12:47]</span> New message from Student_023
+                            </div>
+                            <div class="log-entry">
+                                <span class="timestamp">[11:22]</span> Student_007 completed quiz
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="terminal-box">
+                    <div class="terminal-header">QUICK ACTIONS</div>
+                    <div class="dashboard-content">
+                        <button class="action-btn" onclick="broadcastMessage()">BROADCAST MESSAGE &gt;</button>
+                        <button class="action-btn" onclick="gradeSubmissions()">GRADE SUBMISSIONS &gt;</button>
+                        <button class="action-btn" onclick="viewAnalytics()">VIEW ANALYTICS &gt;</button>
+                        <button class="action-btn" onclick="scheduleClass()">SCHEDULE CLASS &gt;</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">
+                <p>TEACHER DASHBOARD v1.0 | ADMIN ACCESS GRANTED</p>
+                <p class="status-green">SYSTEM STATUS: OPERATIONAL</p>
+            </div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
