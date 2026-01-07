@@ -30,6 +30,109 @@ function updateTime() {
 setInterval(updateTime, 1000);
 updateTime();
 
+// Custom Modal System
+function showModal(title, message, buttons = ['OK']) {
+    return new Promise((resolve) => {
+        // Remove existing modal if any
+        const existingModal = document.querySelector('.modal-overlay');
+        if (existingModal) existingModal.remove();
+        
+        // Create modal
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        
+        const modalBox = document.createElement('div');
+        modalBox.className = 'modal-box';
+        
+        const header = document.createElement('div');
+        header.className = 'modal-header';
+        header.textContent = title;
+        
+        const body = document.createElement('div');
+        body.className = 'modal-body';
+        body.textContent = message;
+        
+        const footer = document.createElement('div');
+        footer.className = 'modal-footer';
+        
+        buttons.forEach((btnText, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'modal-btn ' + (index === 0 ? 'modal-btn-primary' : 'modal-btn-secondary');
+            btn.textContent = btnText;
+            btn.onclick = () => {
+                playBeep();
+                modal.classList.remove('active');
+                setTimeout(() => modal.remove(), 300);
+                resolve(btnText);
+            };
+            footer.appendChild(btn);
+        });
+        
+        modalBox.appendChild(header);
+        modalBox.appendChild(body);
+        modalBox.appendChild(footer);
+        modal.appendChild(modalBox);
+        document.body.appendChild(modal);
+        
+        setTimeout(() => modal.classList.add('active'), 10);
+    });
+}
+
+function showConfirm(title, message) {
+    return new Promise((resolve) => {
+        const existingModal = document.querySelector('.modal-overlay');
+        if (existingModal) existingModal.remove();
+        
+        const modal = document.createElement('div');
+        modal.className = 'modal-overlay';
+        
+        const modalBox = document.createElement('div');
+        modalBox.className = 'modal-box';
+        
+        const header = document.createElement('div');
+        header.className = 'modal-header';
+        header.textContent = title;
+        
+        const body = document.createElement('div');
+        body.className = 'modal-body';
+        body.textContent = message;
+        
+        const footer = document.createElement('div');
+        footer.className = 'modal-footer';
+        
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'modal-btn modal-btn-secondary';
+        cancelBtn.textContent = 'CANCEL';
+        cancelBtn.onclick = () => {
+            playBeep();
+            modal.classList.remove('active');
+            setTimeout(() => modal.remove(), 300);
+            resolve(false);
+        };
+        
+        const confirmBtn = document.createElement('button');
+        confirmBtn.className = 'modal-btn modal-btn-danger';
+        confirmBtn.textContent = 'CONFIRM';
+        confirmBtn.onclick = () => {
+            playBeep();
+            modal.classList.remove('active');
+            setTimeout(() => modal.remove(), 300);
+            resolve(true);
+        };
+        
+        footer.appendChild(cancelBtn);
+        footer.appendChild(confirmBtn);
+        
+        modalBox.appendChild(header);
+        modalBox.appendChild(body);
+        modalBox.appendChild(footer);
+        modal.appendChild(modalBox);
+        document.body.appendChild(modal);
+        
+        setTimeout(() => modal.classList.add('active'), 10);
+    });
+}
+
 // Role selection
 function selectRole(role) {
     playBeep();
@@ -42,132 +145,212 @@ function selectRole(role) {
 }
 
 // Logout function
-function logout() {
+async function logout() {
     playBeep();
     
-    if (confirm('CONFIRM LOGOUT? [Y/N]')) {
+    const confirmed = await showConfirm('CONFIRM LOGOUT', 'Are you sure you want to logout?');
+    if (confirmed) {
+        // Import Firebase auth dynamically
+        const { auth, signOut } = await import('./firebase-config.js');
+        
+        // Sign out from Firebase
+        await signOut(auth);
+        
+        // Clear localStorage
+        localStorage.removeItem('studentLevel');
+        localStorage.removeItem('studentId');
+        localStorage.removeItem('userRole');
+        localStorage.removeItem('userName');
+        localStorage.removeItem('userId');
+        
         window.location.href = 'index.html';
     }
 }
 
+
 // Teacher Dashboard Functions
-function manageStudents() {
-    playBeep();
-    alert('LOADING STUDENT DATABASE...\n\n[Feature coming soon]');
-}
-
-function createAssignment() {
-    playBeep();
-    alert('ASSIGNMENT CREATOR\n\n[Feature coming soon]');
-}
-
-function broadcastMessage() {
-    playBeep();
-    const message = prompt('ENTER MESSAGE TO BROADCAST:');
-    if (message) {
-        alert('MESSAGE SENT TO ALL STUDENTS\n\n> ' + message);
-    }
-}
-
-function gradeSubmissions() {
-    playBeep();
-    alert('GRADING SYSTEM\n\n[Feature coming soon]');
-}
-
-function viewAnalytics() {
-    playBeep();
-    alert('ANALYTICS DASHBOARD\n\n[Feature coming soon]');
-}
-
-function scheduleClass() {
-    playBeep();
-    alert('CLASS SCHEDULER\n\n[Feature coming soon]');
-}
-
-// Student Inbox Functions
-function filterMessages(category) {
+async function sendBroadcast() {
     playBeep();
     
-    // Remove active class from all folders
-    const folders = document.querySelectorAll('.folder-item');
-    folders.forEach(folder => folder.classList.remove('active'));
+    const message = document.getElementById('messageInput').value;
+    const allStudents = document.getElementById('allStudents').checked;
+    const beginners = document.getElementById('beginners').checked;
+    const advanced = document.getElementById('advanced').checked;
     
-    // Add active class to clicked folder
-    event.target.closest('.folder-item').classList.add('active');
-    
-    // Update header
-    const header = document.querySelector('.inbox-main .terminal-header');
-    if (header) {
-        header.textContent = 'INBOX - ' + category.toUpperCase();
+    if (!message.trim()) {
+        await showModal('ERROR', 'Message cannot be empty!');
+        return;
     }
     
-    console.log('Filtering messages by:', category);
-}
-
-function viewMessage(messageId) {
-    playBeep();
+    let recipients = '';
+    if (allStudents) recipients = 'ALL STUDENTS';
+    else if (beginners && advanced) recipients = 'BEGINNERS & ADVANCED';
+    else if (beginners) recipients = 'BEGINNERS ONLY';
+    else if (advanced) recipients = 'ADVANCED ONLY';
+    else {
+        await showModal('ERROR', 'Please select recipients!');
+        return;
+    }
     
-    const messages = {
-        1: {
-            from: 'Prof. Johnson',
-            subject: 'New Assignment: Final Robot Project',
-            time: '15:42',
-            body: `ASSIGNMENT DETAILS:\n\nYour final project has been posted to the course portal.\n\nPROJECT: Design and build an autonomous robot\nDUE DATE: January 25, 2026\nPOINTS: 100\n\nREQUIREMENTS:\n- Must navigate obstacle course\n- Implement 3+ sensors\n- Document all code\n- Submit video demonstration\n\nGood luck!`
-        },
-        2: {
-            from: 'Robotics Lab',
-            subject: 'Lab Equipment Reservation Confirmed',
-            time: '12:18',
-            body: `RESERVATION CONFIRMED\n\nStation: Lab #7\nDate: January 8, 2026\nTime: 14:00 - 17:00\nEquipment: Arduino Mega, Motor Controllers, Sensors\n\nPlease arrive on time. Bring your student ID.`
-        },
-        3: {
-            from: 'Prof. Johnson',
-            subject: 'Grade Posted: Arduino Programming Quiz',
-            time: '09:30',
-            body: `GRADE REPORT\n\nAssignment: Arduino Programming Quiz\nScore: 95/100\nClass Average: 82/100\n\nEXCELLENT WORK!\n\nFeedback: Great understanding of functions and loops. Minor syntax error on question 7.\n\nView detailed feedback in the course portal.`
-        },
-        4: {
-            from: 'Admin',
-            subject: 'Robotics Competition Registration Open',
-            time: 'Jan 6',
-            body: `ANNUAL ROBOTICS COMPETITION\n\nRegistration is now open for the 2026 Regional Robotics Championship!\n\nDate: March 15-16, 2026\nLocation: Convention Center\nTeam Size: 2-4 students\n\nRegister at: robotics.competition/register\nDeadline: February 1, 2026\n\nPrizes include scholarships and equipment grants!`
-        },
-        5: {
-            from: 'Prof. Johnson',
-            subject: 'Class Schedule Update',
-            time: 'Jan 5',
-            body: `SCHEDULE CHANGE\n\nNext week's lab session has been moved:\n\nOLD: Tuesday, Jan 14 at 10:00\nNEW: Thursday, Jan 16 at 10:00\n\nLocation remains the same (Lab Room 204).\n\nPlease update your calendars accordingly.`
-        },
-        6: {
-            from: 'Library',
-            subject: 'Book Return Reminder',
-            time: 'Jan 4',
-            body: `LIBRARY NOTICE\n\nThe following item is due soon:\n\nTitle: "Introduction to Robotics: Mechanics and Control"\nDue Date: January 10, 2026\n\nReturn to main library desk or renew online.\n\nLate fees: $1.00 per day`
-        }
+    // Get current time
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+    
+    // Create broadcast object
+    const broadcast = {
+        message: message,
+        recipients: recipients,
+        time: timeString,
+        timestamp: now.getTime()
     };
     
-    const msg = messages[messageId];
-    if (msg) {
-        alert(`FROM: ${msg.from}\nSUBJECT: ${msg.subject}\nTIME: ${msg.time}\n\n${'-'.repeat(50)}\n\n${msg.body}`);
-        
-        // Mark as read
-        const messageElement = event.target.closest('.message-item');
-        if (messageElement) {
-            messageElement.classList.remove('unread');
-            
-            // Update unread count
-            updateUnreadCount();
-        }
-    }
+    // Store broadcast in localStorage
+    let broadcasts = JSON.parse(localStorage.getItem('broadcasts') || '[]');
+    broadcasts.unshift(broadcast);
+    if (broadcasts.length > 10) broadcasts = broadcasts.slice(0, 10); // Keep only last 10
+    localStorage.setItem('broadcasts', JSON.stringify(broadcasts));
+    
+    // Update history display
+    updateBroadcastHistory();
+    
+    // Clear form
+    document.getElementById('messageInput').value = '';
+    
+    await showModal('BROADCAST SENT', `TO: ${recipients}\n\nMESSAGE: ${message}`);
 }
 
-function updateUnreadCount() {
-    const unreadMessages = document.querySelectorAll('.message-item.unread').length;
-    const unreadElement = document.querySelector('.inbox-stats .status-yellow');
-    if (unreadElement) {
-        unreadElement.textContent = unreadMessages;
+function updateBroadcastHistory() {
+    const historyDiv = document.getElementById('broadcastHistory');
+    if (!historyDiv) return;
+    
+    const broadcasts = JSON.parse(localStorage.getItem('broadcasts') || '[]');
+    
+    if (broadcasts.length === 0) {
+        historyDiv.innerHTML = '<div class="history-item">No broadcasts sent yet</div>';
+        return;
     }
+    
+    historyDiv.innerHTML = broadcasts.map(b => `
+        <div class="history-item">
+            <span class="timestamp">[${b.time}]</span>
+            <strong>${b.recipients}:</strong> ${b.message}
+        </div>
+    `).join('');
 }
+
+// Student Dashboard Functions
+function switchTab(tabName) {
+    playBeep();
+    
+    // Remove active class from all tabs and buttons
+    document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    
+    // Add active class to selected tab
+    document.getElementById(tabName + '-tab').classList.add('active');
+    event.target.classList.add('active');
+}
+
+function updateLevel() {
+    playBeep();
+    
+    const level = document.getElementById('studentLevel').value;
+    if (!level) return;
+    
+    // Store level
+    localStorage.setItem('studentLevel', level);
+    
+    // Update syllabus display
+    updateSyllabus(level);
+    
+    // Load broadcasts for this level
+    loadBroadcasts();
+}
+
+function updateSyllabus(level) {
+    const syllabusDiv = document.getElementById('syllabus-content');
+    if (!syllabusDiv) return;
+    
+    if (!level) {
+        syllabusDiv.innerHTML = '<p class="placeholder-text">Please select your level to view syllabus</p>';
+        return;
+    }
+    
+    // You can add syllabus content here later
+    syllabusDiv.innerHTML = `
+        <div class="syllabus-info">
+            <p><strong>LEVEL:</strong> ${level.toUpperCase()}</p>
+            <p class="placeholder-text">Syllabus content will be added by instructor</p>
+        </div>
+    `;
+}
+
+function loadBroadcasts() {
+    const messagesDiv = document.getElementById('messagesList');
+    if (!messagesDiv) return;
+    
+    const broadcasts = JSON.parse(localStorage.getItem('broadcasts') || '[]');
+    const studentLevel = localStorage.getItem('studentLevel');
+    
+    // Filter broadcasts based on student level
+    const relevantBroadcasts = broadcasts.filter(b => {
+        if (b.recipients === 'ALL STUDENTS') return true;
+        if (!studentLevel) return false;
+        if (b.recipients === 'BEGINNERS ONLY' && studentLevel === 'beginner') return true;
+        if (b.recipients === 'ADVANCED ONLY' && studentLevel === 'advanced') return true;
+        if (b.recipients === 'BEGINNERS & ADVANCED') return true;
+        return false;
+    });
+    
+    if (relevantBroadcasts.length === 0) {
+        messagesDiv.innerHTML = 'No new messages';
+        return;
+    }
+    
+    messagesDiv.innerHTML = relevantBroadcasts.map(b => `
+        <div class="broadcast-msg">
+            <span class="timestamp">[${b.time}]</span> ${b.message}
+        </div>
+    `).join('');
+}
+
+// Generate student ID
+function generateStudentId() {
+    const idField = document.getElementById('studentId');
+    if (!idField) return;
+    
+    let studentId = localStorage.getItem('studentId');
+    if (!studentId) {
+        studentId = 'STU_' + Math.random().toString(36).substr(2, 6).toUpperCase();
+        localStorage.setItem('studentId', studentId);
+    }
+    idField.textContent = studentId;
+}
+
+// Initialize based on page
+document.addEventListener('DOMContentLoaded', function() {
+    // Teacher page
+    if (document.getElementById('broadcastHistory')) {
+        updateBroadcastHistory();
+    }
+    
+    // Student page
+    if (document.getElementById('studentId')) {
+        generateStudentId();
+        
+        // Load saved level
+        const savedLevel = localStorage.getItem('studentLevel');
+        if (savedLevel) {
+            document.getElementById('studentLevel').value = savedLevel;
+            updateSyllabus(savedLevel);
+        }
+        
+        loadBroadcasts();
+        
+        // Refresh broadcasts every 5 seconds
+        setInterval(loadBroadcasts, 5000);
+    }
+});
 
 // Sound effect (retro beep)
 function playBeep() {

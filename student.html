@@ -7,6 +7,23 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <script type="module">
+        // Check if user is logged in as student
+        import { auth, onAuthStateChanged } from './firebase-config.js';
+        
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const userRole = localStorage.getItem('userRole');
+            if (userRole !== 'student') {
+                window.location.href = 'index.html';
+                return;
+            }
+        });
+    </script>
     <div class="crt">
         <div class="scanline"></div>
         <div class="container">
@@ -26,119 +43,66 @@
                 </div>
             </div>
 
-            <div class="inbox-container">
-                <div class="terminal-box inbox-sidebar">
-                    <div class="terminal-header">MAILBOX</div>
-                    <div class="inbox-stats">
-                        <div class="stat-item">
-                            <span class="stat-label">TOTAL:</span>
-                            <span class="stat-value">12</span>
+            <div class="student-container">
+                <div class="terminal-box welcome-box">
+                    <div class="terminal-header">🤖 WELCOME TO ARGYLE'S WORKSHOP</div>
+                    <div class="dashboard-content">
+                        <div class="student-profile">
+                            <div class="profile-item">
+                                <span class="profile-label">STUDENT ID:</span>
+                                <span id="studentId">---</span>
+                            </div>
+                            <div class="profile-item">
+                                <span class="profile-label">LEVEL:</span>
+                                <select id="studentLevel" class="level-select" onchange="updateLevel()">
+                                    <option value="">Select Level</option>
+                                    <option value="beginner">BEGINNER</option>
+                                    <option value="advanced">ADVANCED</option>
+                                </select>
+                            </div>
                         </div>
-                        <div class="stat-item">
-                            <span class="stat-label">UNREAD:</span>
-                            <span class="stat-value status-yellow">3</span>
-                        </div>
-                    </div>
-                    <div class="inbox-folders">
-                        <div class="folder-item active" onclick="filterMessages('all')">
-                            <span class="menu-arrow">&gt;</span> ALL MESSAGES
-                        </div>
-                        <div class="folder-item" onclick="filterMessages('assignments')">
-                            <span class="menu-arrow">&gt;</span> ASSIGNMENTS
-                        </div>
-                        <div class="folder-item" onclick="filterMessages('announcements')">
-                            <span class="menu-arrow">&gt;</span> ANNOUNCEMENTS
-                        </div>
-                        <div class="folder-item" onclick="filterMessages('grades')">
-                            <span class="menu-arrow">&gt;</span> GRADES
+                        
+                        <div id="broadcastMessages" class="broadcast-messages">
+                            <div class="broadcast-title">📡 MESSAGES FROM TEACHER:</div>
+                            <div id="messagesList" class="messages-list">
+                                No new messages
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="terminal-box inbox-main">
-                    <div class="terminal-header">INBOX - ALL MESSAGES</div>
-                    <div class="message-list">
-                        <div class="message-item unread" onclick="viewMessage(1)">
-                            <div class="message-header">
-                                <span class="message-from">[TEACHER] Prof. Johnson</span>
-                                <span class="message-time">15:42</span>
-                            </div>
-                            <div class="message-subject">
-                                <span class="status-indicator status-yellow">●</span>
-                                <span class="blink">&gt;</span> New Assignment: Final Robot Project
-                            </div>
-                            <div class="message-preview">
-                                Your final project has been posted. Due date: Jan 25, 2026...
-                            </div>
+                <div class="terminal-box tabs-box">
+                    <div class="terminal-header">DASHBOARD</div>
+                    <div class="tabs-container">
+                        <div class="tabs-header">
+                            <button class="tab-btn active" onclick="switchTab('timetable')">📅 TIMETABLE</button>
+                            <button class="tab-btn" onclick="switchTab('courses')">📚 COURSES</button>
+                            <button class="tab-btn" onclick="switchTab('forum')">💬 DISCUSSION</button>
                         </div>
-
-                        <div class="message-item unread" onclick="viewMessage(2)">
-                            <div class="message-header">
-                                <span class="message-from">[SYSTEM] Robotics Lab</span>
-                                <span class="message-time">12:18</span>
+                        
+                        <div class="tabs-content">
+                            <!-- Timetable Tab -->
+                            <div id="timetable-tab" class="tab-content active">
+                                <div class="content-header">WORKSHOP TIMETABLE</div>
+                                <div class="timetable-content">
+                                    <p class="placeholder-text">No timetable scheduled yet</p>
+                                </div>
                             </div>
-                            <div class="message-subject">
-                                <span class="status-indicator status-yellow">●</span>
-                                <span class="blink">&gt;</span> Lab Equipment Reservation Confirmed
+                            
+                            <!-- Courses Tab -->
+                            <div id="courses-tab" class="tab-content">
+                                <div class="content-header">YOUR SYLLABUS</div>
+                                <div id="syllabus-content" class="syllabus-content">
+                                    <p class="placeholder-text">Please select your level to view syllabus</p>
+                                </div>
                             </div>
-                            <div class="message-preview">
-                                Your reservation for Lab Station #7 has been confirmed...
-                            </div>
-                        </div>
-
-                        <div class="message-item unread" onclick="viewMessage(3)">
-                            <div class="message-header">
-                                <span class="message-from">[TEACHER] Prof. Johnson</span>
-                                <span class="message-time">09:30</span>
-                            </div>
-                            <div class="message-subject">
-                                <span class="status-indicator status-yellow">●</span>
-                                <span class="blink">&gt;</span> Grade Posted: Arduino Programming Quiz
-                            </div>
-                            <div class="message-preview">
-                                Your grade for the Arduino quiz is now available. Score: 95/100...
-                            </div>
-                        </div>
-
-                        <div class="message-item" onclick="viewMessage(4)">
-                            <div class="message-header">
-                                <span class="message-from">[ANNOUNCEMENT] Admin</span>
-                                <span class="message-time">Jan 6</span>
-                            </div>
-                            <div class="message-subject">
-                                <span class="status-indicator status-green">●</span>
-                                <span>&gt;</span> Robotics Competition Registration Open
-                            </div>
-                            <div class="message-preview">
-                                Annual robotics competition registration is now open...
-                            </div>
-                        </div>
-
-                        <div class="message-item" onclick="viewMessage(5)">
-                            <div class="message-header">
-                                <span class="message-from">[TEACHER] Prof. Johnson</span>
-                                <span class="message-time">Jan 5</span>
-                            </div>
-                            <div class="message-subject">
-                                <span class="status-indicator status-green">●</span>
-                                <span>&gt;</span> Class Schedule Update
-                            </div>
-                            <div class="message-preview">
-                                Next week's lab session has been moved to Thursday...
-                            </div>
-                        </div>
-
-                        <div class="message-item" onclick="viewMessage(6)">
-                            <div class="message-header">
-                                <span class="message-from">[SYSTEM] Library</span>
-                                <span class="message-time">Jan 4</span>
-                            </div>
-                            <div class="message-subject">
-                                <span class="status-indicator status-green">●</span>
-                                <span>&gt;</span> Book Return Reminder
-                            </div>
-                            <div class="message-preview">
-                                "Introduction to Robotics" is due back on Jan 10...
+                            
+                            <!-- Forum Tab -->
+                            <div id="forum-tab" class="tab-content">
+                                <div class="content-header">DISCUSSION FORUM</div>
+                                <div class="forum-content">
+                                    <p class="placeholder-text">No discussions yet</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -152,5 +116,7 @@
         </div>
     </div>
     <script src="script.js"></script>
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="student-firebase.js"></script>
 </body>
 </html>

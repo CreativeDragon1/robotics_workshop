@@ -7,6 +7,23 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+    <script type="module">
+        // Check if user is logged in as teacher
+        import { auth, onAuthStateChanged } from './firebase-config.js';
+        
+        onAuthStateChanged(auth, (user) => {
+            if (!user) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            const userRole = localStorage.getItem('userRole');
+            if (userRole !== 'teacher' && userRole !== 'admin') {
+                window.location.href = 'index.html';
+                return;
+            }
+        });
+    </script>
     <div class="crt">
         <div class="scanline"></div>
         <div class="container">
@@ -27,73 +44,57 @@
             </div>
 
             <div class="dashboard-grid">
+                <div class="terminal-box broadcast-box">
+                    <div class="terminal-header">🤖 BROADCAST MESSAGE - ARGYLE ASSISTANT</div>
+                    <div class="dashboard-content">
+                        <div class="broadcast-form">
+                            <label for="messageInput" class="broadcast-label">MESSAGE:</label>
+                            <textarea id="messageInput" class="broadcast-input" placeholder="Type your message to all students..." rows="4"></textarea>
+                            
+                            <label class="broadcast-label">SEND TO:</label>
+                            <div class="recipient-options">
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="allStudents" checked> ALL STUDENTS
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="beginners"> BEGINNERS ONLY
+                                </label>
+                                <label class="checkbox-label">
+                                    <input type="checkbox" id="advanced"> ADVANCED ONLY
+                                </label>
+                            </div>
+                            
+                            <button class="action-btn" onclick="sendBroadcast()">📡 SEND BROADCAST &gt;</button>
+                        </div>
+                        
+                        <div class="broadcast-history">
+                            <div class="history-header">RECENT BROADCASTS:</div>
+                            <div id="broadcastHistory" class="history-list">
+                                <div class="history-item">No broadcasts sent yet</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="terminal-box">
-                    <div class="terminal-header">STUDENT MANAGEMENT</div>
+                    <div class="terminal-header">WORKSHOP STATUS</div>
                     <div class="dashboard-content">
                         <div class="stat-item">
                             <span class="stat-label">TOTAL STUDENTS:</span>
-                            <span class="stat-value status-green">24</span>
+                            <span class="stat-value status-green" id="totalStudents">0</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-label">ACTIVE NOW:</span>
-                            <span class="stat-value status-yellow">8</span>
+                            <span class="stat-label">ONLINE NOW:</span>
+                            <span class="stat-value status-yellow" id="onlineStudents">0</span>
                         </div>
                         <div class="stat-item">
-                            <span class="stat-label">ASSIGNMENTS DUE:</span>
-                            <span class="stat-value status-red">5</span>
+                            <span class="stat-label">BEGINNERS:</span>
+                            <span class="stat-value" id="beginnersCount">0</span>
                         </div>
-                        <button class="action-btn" onclick="manageStudents()">VIEW ALL STUDENTS &gt;</button>
-                    </div>
-                </div>
-
-                <div class="terminal-box">
-                    <div class="terminal-header">ASSIGNMENT TRACKER</div>
-                    <div class="dashboard-content">
-                        <div class="assignment-list">
-                            <div class="assignment-item">
-                                <span class="blink">&gt;</span> Robot Arm Project
-                                <span class="status-yellow">[6/24 SUBMITTED]</span>
-                            </div>
-                            <div class="assignment-item">
-                                <span class="blink">&gt;</span> Sensor Integration Lab
-                                <span class="status-green">[24/24 SUBMITTED]</span>
-                            </div>
-                            <div class="assignment-item">
-                                <span class="blink">&gt;</span> Arduino Programming Quiz
-                                <span class="status-red">[12/24 SUBMITTED]</span>
-                            </div>
+                        <div class="stat-item">
+                            <span class="stat-label">ADVANCED:</span>
+                            <span class="stat-value" id="advancedCount">0</span>
                         </div>
-                        <button class="action-btn" onclick="createAssignment()">CREATE NEW ASSIGNMENT &gt;</button>
-                    </div>
-                </div>
-
-                <div class="terminal-box">
-                    <div class="terminal-header">RECENT ACTIVITY</div>
-                    <div class="dashboard-content">
-                        <div class="activity-log">
-                            <div class="log-entry">
-                                <span class="timestamp">[14:32]</span> Student_042 submitted "Robot Arm Project"
-                            </div>
-                            <div class="log-entry">
-                                <span class="timestamp">[13:15]</span> Student_018 logged in
-                            </div>
-                            <div class="log-entry">
-                                <span class="timestamp">[12:47]</span> New message from Student_023
-                            </div>
-                            <div class="log-entry">
-                                <span class="timestamp">[11:22]</span> Student_007 completed quiz
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="terminal-box">
-                    <div class="terminal-header">QUICK ACTIONS</div>
-                    <div class="dashboard-content">
-                        <button class="action-btn" onclick="broadcastMessage()">BROADCAST MESSAGE &gt;</button>
-                        <button class="action-btn" onclick="gradeSubmissions()">GRADE SUBMISSIONS &gt;</button>
-                        <button class="action-btn" onclick="viewAnalytics()">VIEW ANALYTICS &gt;</button>
-                        <button class="action-btn" onclick="scheduleClass()">SCHEDULE CLASS &gt;</button>
                     </div>
                 </div>
             </div>
@@ -105,5 +106,7 @@
         </div>
     </div>
     <script src="script.js"></script>
+    <script type="module" src="firebase-config.js"></script>
+    <script type="module" src="teacher-firebase.js"></script>
 </body>
 </html>
